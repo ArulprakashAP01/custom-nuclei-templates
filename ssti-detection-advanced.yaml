@@ -1,0 +1,33 @@
+id: ssti-detection-advanced
+
+info:
+  name: Server-Side Template Injection (SSTI) Detection (Advanced)
+  author: ArulPrakash
+  severity: high
+  description: |
+    Detects potential SSTI vulnerabilities by injecting multiple template payloads
+    across common engines (Jinja2, Freemarker, Velocity, Twig, ERB, Smarty).
+  tags: ssti, injection, template, rce
+
+requests:
+  - method: GET
+    path:
+      - "{{BaseURL}}/?q={{7*7}}"
+      - "{{BaseURL}}/?q=${7*7}"
+      - "{{BaseURL}}/?q=#{7*7}"
+      - "{{BaseURL}}/?q=<%= 7*7 %>"
+      - "{{BaseURL}}/?q=${{7*'7'}}"
+      - "{{BaseURL}}/?q={{{7*7}}}"
+      - "{{BaseURL}}/?q={{*7*7}}"
+      - "{{BaseURL}}/?q={{7*'7'}}"
+      - "{{BaseURL}}/?q=${{1337/1337}}"
+      - "{{BaseURL}}/?q=<%={{7*7}}%>"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        words:
+          - "49"        # result of 7*7
+          - "7777777"   # '7'*7
+          - "1"         # 1337/1337
+        condition: or
